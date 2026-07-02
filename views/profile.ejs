@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль - Горшок</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="notification-container">
+        <% if (success && success.length> 0) { %>
+            <% success.forEach(msg=> { %>
+                <div class="notification success">
+                    <%= msg %>
+                        <div class="notification-progress"></div>
+                </div>
+                <% }); %>
+                    <% } %>
+
+                        <% if (error && error.length> 0) { %>
+                            <% error.forEach(msg=> { %>
+                                <div class="notification error">
+                                    <%= msg %>
+                                        <div class="notification-progress"></div>
+                                </div>
+                                <% }); %>
+                                    <% } %>
+    </div>
+
+    <header>
+        <div class="golova">
+            <img src="/image/Laza.svg" alt="Лоза" class="ofigel">
+            <div class="menu">
+                <a href="/gallery" class="txt_menu">
+                    <p>Галерея</p>
+                </a>
+                <a href="/" class="logo_menu">
+                    <p>ГОРШОК</p>
+                </a>
+
+                <% if (currentUser) { %>
+                    <% if (currentUser.role==='Администратор' ) { %>
+                        <a href="/admin" class="txt_menu">
+                            <p>Админ панель</p>
+                        </a>
+                        <% } else { %>
+                            <a href="/calendar" class="txt_menu">
+                                <p>Календарь</p>
+                            </a>
+                            <% } %>
+                                <% } else { %>
+                                    <a href="/auth/login" class="txt_menu">
+                                        <p>Календарь</p>
+                                    </a>
+                                    <% } %>
+            </div>
+            <img src="/image/Laza.svg" alt="Лоза" class="of">
+        </div>
+    </header>
+
+    <main>
+        <div class="info">
+            <div class="ava_name">
+                <img src="<%= client ? client.avatarPath : '/image/vas.png' %>" alt="Аватар" id="profileAvatar">
+                <p class="p_name">
+                    <%= client ? client.name : user.login %>
+                </p>
+                <button class="out" onclick="window.location.href='/auth/logout'">Выйти</button>
+            </div>
+            <div class="vnut">
+                <div class="dl_but" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="redac" onclick="openModal('editModal')">Редактировать</button>
+                </div>
+                <div class="txt_teg">
+                    <p class="teg">@<%= user.login %>
+                    </p>
+                    <p class="opis">
+                        <%= client && client.description ? client.description : 'Описание отсутствует' %>
+                    </p>
+                </div>
+                <img src="/image/tri.svg" alt="">
+            </div>
+        </div>
+
+        <div id="editModal" class="modal-overlay">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
+                <h3>Редактировать профиль</h3>
+                <form action="/profile/edit" method="POST" class="modal-form" enctype="multipart/form-data">
+                    <div class="dl_forma">
+                        <label class="reg_login">Аватар</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" name="avatar" class="fili" id="avatarInput" accept="image/*">
+                            <label for="avatarInput" class="file-label">Выбрать файл</label>
+                            <span class="file-name" id="avatarFileName">Файл не выбран</span>
+                        </div>
+                    </div>
+
+                    <div class="dl_forma">
+                        <label class="reg_login">Имя</label>
+                        <input type="text" name="name" class="add_input" value="<%= client ? client.name : '' %>"
+                            required>
+                    </div>
+
+                    <div class="dl_forma">
+                        <label class="reg_login">Логин</label>
+                        <input type="text" name="login" class="add_input" value="<%= user.login %>" required>
+                    </div>
+
+                    <div class="dl_forma">
+                        <label class="reg_login">Описание</label>
+                        <textarea name="description" class="add_input" rows="4" id="descriptionInput"
+                            maxlength="200"><%= client && client.description ? client.description : '' %></textarea>
+                        <div style="text-align: right; font-family: 'Montserrat'; font-size: 14px; color: #895737;">
+                            <span id="charCount">0</span>/200
+                        </div>
+                    </div>
+
+                    <div class="password-section">
+                        <div class="password-section-header" onclick="togglePasswordSection()">
+                            <span>Смена пароля</span>
+                            <span class="arrow"><img src="/image/stl.svg" alt=""></span>
+                        </div>
+                        <div class="password-section-content" id="passwordSection">
+                            <div class="dl_forma">
+                                <label class="reg_login">Текущий пароль</label>
+                                <input type="password" name="currentPassword" class="add_input"
+                                    placeholder="Введите текущий пароль" id="currentPassword">
+                            </div>
+
+                            <div class="dl_forma">
+                                <label class="reg_login">Новый пароль</label>
+                                <input type="password" name="newPassword" class="add_input" minlength="6"
+                                    placeholder="Минимум 6 символов" id="newPassword"
+                                    oninput="checkPasswordStrength(this)">
+                            </div>
+
+                            <div class="dl_forma">
+                                <label class="reg_login">Подтверждение пароля</label>
+                                <input type="password" name="confirmPassword" class="add_input"
+                                    placeholder="Повторите новый пароль" id="confirmPassword"
+                                    oninput="checkPasswordMatch()">
+                                <span id="passwordMatchHint"
+                                    style="font-size: 12px; color: #895737; font-family: 'Montserrat';"></span>
+                            </div>
+
+                            <p style="font-family: 'Montserrat'; font-size: 12px; color: #895737; margin-top: 10px;">
+                                * Оставьте поля пустыми, если не хотите менять пароль
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="modal-buttons">
+                        <button type="submit" class="puk">Сохранить изменения</button>
+                        <button type="button" class="puk cancel" onclick="closeModal('editModal')">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="viewPlantModal" class="modal-overlay">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('viewPlantModal')">&times;</button>
+                <div id="plantDetailContent" class="vau">
+                </div>
+            </div>
+        </div>
+
+        <div id="addEventModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 500px;">
+                <button class="modal-close" onclick="closeModal('addEventModal')">&times;</button>
+                <h3>Добавить событие</h3>
+                <form action="/calendar/event" method="POST" class="modal-form" enctype="multipart/form-data">
+                    <input type="hidden" name="eventDate" id="eventDate">
+                    <div class="dl_forma">
+                        <label class="reg_login">Растение:</label>
+                        <select name="plantId" class="add_input" required>
+                            <% plants.forEach(plant=> { %>
+                                <option value="<%= plant.id %>">
+                                    <%= plant.name %>
+                                </option>
+                                <% }); %>
+                        </select>
+                    </div>
+                    <div class="dl_forma">
+                        <label class="reg_login">Тип события:</label>
+                        <select name="eventType" class="add_input" required>
+                            <option value="Полив">💧 Полив</option>
+                            <option value="Удобрение">🌿 Удобрение</option>
+                            <option value="Обрезка">✂️ Обрезка</option>
+                            <option value="Пересадка">🪴 Пересадка</option>
+                            <option value="Сбор урожая">🍅 Сбор урожая</option>
+                        </select>
+                    </div>
+                    <div class="dl_forma">
+                        <label class="reg_login">Описание (необязательно):</label>
+                        <textarea name="description" class="add_input" rows="2"></textarea>
+                    </div>
+                    <div class="dl_forma">
+                        <label class="reg_login">Фото события (необязательно):</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" name="eventImage" class="fili" id="eventImage" accept="image/*">
+                            <label for="eventImage" class="file-label">Выбрать фото</label>
+                            <span class="file-name" id="eventImageName">Файл не выбран</span>
+                        </div>
+                        <p style="font-family: 'Montserrat'; font-size: 12px; color: #895737; margin-top: 5px;">
+                            *Если фото не выбрано, будет использовано фото растения
+                        </p>
+                    </div>
+                    <div class="modal-buttons">
+                        <button type="submit" class="puk">Добавить</button>
+                        <button type="button" class="puk cancel" onclick="closeModal('addEventModal')">Отмена</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="calendar">
+            <div class="mama">
+                <p class="yhod">Календарь ухода</p>
+                <div class="mecyc">
+                    <button class="redack" onclick="changeMonth(-1)">
+                        <img src="/image/str.svg" alt="">
+                    </button>
+                    <p class="yhodi">
+                        <%= monthNames[currentMonth-1] %>
+                            <%= currentYear %>
+                    </p>
+                    <button class="redack" onclick="changeMonth(1)">
+                        <img src="/image/stl.svg" alt="">
+                    </button>
+                </div>
+            </div>
+
+            <div class="calendar-grid">
+                <% weekDays.forEach(day=> { %>
+                    <div class="calendar-weekday">
+                        <%= day %>
+                    </div>
+                    <% }); %>
+
+                        <% const firstDay=new Date(currentYear, currentMonth-1, 1).getDay(); const
+                            startOffset=firstDay===0 ? 6 : firstDay - 1; for(let i=0; i < startOffset; i++) { %>
+                            <div class="calendar-empty-cell"></div>
+                            <% } %>
+
+                                <% for(let day=1; day <=new Date(currentYear, currentMonth, 0).getDate(); day++) { const
+                                    dateStr=`${currentYear}-${String(currentMonth).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                                    const dayEvents=events[dateStr] || []; %>
+                                    <div class="calendar-day-cell">
+                                        <div class="calendar-day-number">
+                                            <%= day %>
+                                        </div>
+                                        <div class="calendar-events-container">
+                                            <% dayEvents.forEach(event=> { %>
+                                                <div onclick="openEventModal(<%= event.id %>)"
+                                                    class="calendar-event-item <%= event.statusId === 1 ? 'completed' : 'not-completed' %>"
+                                                    title="<%= event.name %> - <%= event.description %>">
+                                                    <% if (event.imagePath && event.imagePath !==event.Plant?.imagePath)
+                                                        { %>
+                                                        <span style="font-size: 10px;">📷</span>
+                                                        <% } %>
+                                                            <%= event.name %>
+                                                </div>
+                                                <% }); %>
+                                        </div>
+                                        <button onclick="openAddEventModal('<%= dateStr %>')"
+                                            class="calendar-add-event-btn" title="Добавить событие">+</button>
+                                    </div>
+                                    <% } %>
+            </div>
+        </div>
+        <div class="vashi">
+            <div class="plants-header">
+                <p class="yhod">Мои горшочки</p>
+                <button class="redac add-plant-btn" onclick="window.location.href='/calendar/add'">
+                    + Добавить растение
+                </button>
+            </div>
+
+            <div class="carts plants-grid">
+                <% if (plants && plants.length> 0) { %>
+                    <% plants.forEach(plant=> { %>
+                        <div class="cart plant-card" onclick="viewPlant(<%= plant.id %>)">
+                            <img src="<%= plant.imagePath || '/image/luk.png' %>" alt="" class="luk plant-image">
+                            <div class="cart_txt">
+                                <p class="name">
+                                    <%= plant.name %>
+                                </p>
+                                <p class="age">
+                                    <%= new Date(plant.plantingDate).toLocaleDateString('ru-RU') %>
+                                </p>
+                            </div>
+                        </div>
+                        <% }); %>
+                            <% } else { %>
+                                <p class="empty-plants-message">
+                                    У вас пока нет растений
+                                </p>
+                                <% } %>
+            </div>
+        </div>
+        <div id="eventModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 600px;">
+                <button class="modal-close" onclick="closeModal('eventModal')">&times;</button>
+                <div id="eventModalContent" style="text-align: center;">
+                </div>
+            </div>
+        </div>
+
+        <div id="deletePlantModal" class="modal-overlay">
+            <div class="modal-content" style="max-width: 400px;">
+                <button class="modal-close" onclick="closeModal('deletePlantModal')">&times;</button>
+                <h3 style="font-size: 24px;">Подтверждение удаления</h3>
+                <p style="font-family: 'Montserrat'; margin: 20px 0; text-align: center; font-size: 16px;"
+                    id="deletePlantText"></p>
+                <div class="modal-buttons">
+                    <button class="puk" onclick="confirmDeletePlant()">Удалить</button>
+                    <button class="puk cancel" onclick="closeModal('deletePlantModal')">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer>
+        <img src="/image/Rostok.svg" alt="">
+        <div class="foot_fon">
+            <div class="foot_menu">
+                <img src="/image/Pap.svg" alt="" class="da">
+                <div class="f_menu">
+                    <p class="gorh">ГОРШОК</p>
+                    <ul class="g_menu">
+                        <a href="/">
+                            <li>Главная</li>
+                        </a>
+                        <a href="/gallery">
+                            <li>Галерея</li>
+                        </a>
+                        <a href="/calendar">
+                            <li>Календарь</li>
+                        </a>
+                    </ul>
+                    <p class="mail">gorhochek@gmail.com</p>
+                </div>
+                <img src="/image/Pap.svg" alt="" class="net">
+            </div>
+        </div>
+    </footer>
+
+    <script src="/scripts/profile.js"> </script>
+
+    <script>
+        function changeMonth(delta) {
+            const url = new URL(window.location);
+            let month = parseInt(url.searchParams.get('month') || <%= currentMonth %>);
+            let year = parseInt(url.searchParams.get('year') || <%= currentYear %>);
+
+            month += delta;
+            if (month < 1) {
+                month = 12;
+                year -= 1;
+            } else if (month > 12) {
+                month = 1;
+                year += 1;
+            }
+
+            url.searchParams.set('month', month);
+            url.searchParams.set('year', year);
+            window.location = url;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+<% if (success && success.length > 0) { %>
+    <% success.forEach(msg => { %>
+        <div class="notification success">
+            <%= msg %>
+            <div class="notification-progress"></div>
+        </div>
+    <% }); %>
+<% } %>
+
+<% if (error && error.length > 0) { %>
+    <% error.forEach(msg => { %>
+        <div class="notification error">
+            <%= msg %>
+            <div class="notification-progress"></div>
+        </div>
+    <% }); %>
+<% } %>
+
+<% if (info && info.length > 0) { %>
+    <% info.forEach(msg => { %>
+        <div class="notification info">
+            <%= msg %>
+            <div class="notification-progress"></div>
+        </div>
+    <% }); %>
+<% } %>
+
+<script>
+    function showNotifications() {
+        const notifications = document.querySelectorAll('.notification');
+        notifications.forEach((notification, index) => {
+            setTimeout(() => {
+                notification.style.display = 'block';
+                setTimeout(() => {
+                    notification.classList.add('fade-out');
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 300);
+                }, 3000);
+            }, index * 500); 
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', showNotifications);
+</script>

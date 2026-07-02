@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея - Горшок</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="notification-container">
+        <% if (success && success.length> 0) { %>
+            <% success.forEach(msg=> { %>
+                <div class="notification success">
+                    <%= msg %>
+                        <div class="notification-progress"></div>
+                </div>
+                <% }); %>
+                    <% } %>
+
+                        <% if (error && error.length> 0) { %>
+                            <% error.forEach(msg=> { %>
+                                <div class="notification error">
+                                    <%= msg %>
+                                        <div class="notification-progress"></div>
+                                </div>
+                                <% }); %>
+                                    <% } %>
+    </div>
+
+    <header>
+        <div class="golova">
+            <img src="/image/Laza.svg" alt="Лоза" class="ofigel">
+            <div class="menu">
+                <a href="/gallery" class="txt_menu">
+                    <p>Галерея</p>
+                </a>
+                <a href="/" class="logo_menu">
+                    <p>ГОРШОК</p>
+                </a>
+
+                <% if (currentUser) { %>
+                    <% if (currentUser.role==='Администратор' ) { %>
+                        <a href="/admin" class="txt_menu">
+                            <p>Админ панель</p>
+                        </a>
+                        <% } else { %>
+                            <a href="/calendar" class="txt_menu">
+                                <p>Календарь</p>
+                            </a>
+                            <% } %>
+                                <% } else { %>
+                                    <a href="/auth/login" class="txt_menu">
+                                        <p>Календарь</p>
+                                    </a>
+                                    <% } %>
+            </div>
+            <img src="/image/Laza.svg" alt="Лоза" class="of">
+        </div>
+    </header>
+
+    <main>
+        <div class="search">
+            <p class="yhod">Горшочковая галерея</p>
+
+            <form action="/gallery" method="GET" class="rafik">
+                <input type="search" name="search" placeholder="Поиск горшочков..."
+                    class="sercha" value="<%= searchQuery %>" style="flex: 1;">
+                <button type="submit" class="redac mans">Найти</button>
+            </form>
+
+            <div class="nana">
+                <select name="type" form="filterForm" class="melki">
+                    <option value="all">🌱 Все типы</option>
+                    <% if (plantTypes && plantTypes.length> 0) { %>
+                        <% plantTypes.forEach(type=> { %>
+                            <option value="<%= type %>" <%=selectedType===type ? 'selected' : '' %>>
+                                🌿 <%= type %>
+                            </option>
+                            <% }); %>
+                                <% } %>
+                </select>
+
+                <select name="owner" form="filterForm" class="melki">
+                    <option value="all">👥 Все садоводы</option>
+                    <% if (owners && owners.length> 0) { %>
+                        <% owners.forEach(owner=> { %>
+                            <option value="<%= owner.login %>" <%=selectedOwner===owner.login ? 'selected' : '' %>>
+                                👤 <%= owner.name || owner.login %>
+                            </option>
+                            <% }); %>
+                                <% } %>
+                </select>
+
+                <select name="sort" form="filterForm" class="melki">
+                    <option value="date" <%=sortBy==='date' ? 'selected' : '' %>>📅 По дате посадки</option>
+                    <option value="name" <%=sortBy==='name' ? 'selected' : '' %>>📝 По названию</option>
+                    <option value="type" <%=sortBy==='type' ? 'selected' : '' %>>🌿 По типу</option>
+                </select>
+
+                <button type="submit" form="filterForm" class="redac mans"
+                    style="background-color: #588157;">
+                    Применить
+                </button>
+            </div>
+
+            <form id="filterForm" method="GET" action="/gallery" style="display: none;">
+                <input type="hidden" name="search" value="<%= searchQuery %>">
+            </form>
+
+            <% if (searchQuery || (selectedType && selectedType !=='all' ) || (selectedOwner && selectedOwner !=='all'
+                )) { %>
+                <div
+                    class="lohara" >
+                    <p class="meloch">
+                        🔍 Найдено растений: <strong>
+                            <%= plants ? plants.length : 0 %>
+                        </strong>
+                        <% if (searchQuery) { %> по запросу "<%= searchQuery %>"<% } %>
+                                    <% if (selectedType && selectedType !=='all' ) { %> типа "<%= selectedType %>"<% }
+                                                %>
+                                                <% if (selectedOwner && selectedOwner !=='all' ) { %> владельца "<%=
+                                                        selectedOwner %>"<% } %>
+                    </p>
+                    <a href="/gallery" class="figna">
+                        Сбросить все
+                    </a>
+                </div>
+                <% } %>
+
+                    <div class="carti" id="plantsContainer">
+                        <% if (plantRows && plantRows.length> 0) { %>
+                            <% plantRows.forEach(row=> { %>
+                                <div class="carts">
+                                    <% row.forEach(plant=> { %>
+                                        <div class="cart gallery-plant-card" onclick="openPlantModal(<%= plant.id %>)">
+                                            <img src="<%= plant.imagePath || '/image/luk.png' %>" alt="" class="luk"
+                                                style="object-fit: cover;">
+                                            <div class="cart_txt">
+                                                <p class="name">
+                                                    <%= plant.name %>
+                                                        <% if (plant.PlantType) { %>
+                                                            <span class="bold">
+                                                                <%= plant.PlantType.name %>
+                                                            </span>
+                                                            <% } %>
+                                                </p>
+                                                <p class="age">
+                                                   <%= calculateAge(plant.plantingDate) %>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <% }); %>
+                                </div>
+                                <% }); %>
+                                    <% } else { %>
+                                        <div class="idi_nafig">
+                                            <p style="font-size: 24px; margin-bottom: 20px;">🌱 Ничего не найдено</p>
+                                            <p>Попробуйте изменить параметры поиска</p>
+                                            <a href="/gallery" class="redac"
+                                                style="display: inline-block; margin-top: 20px; padding: 12px 30px; text-decoration: none;">
+                                                Сбросить фильтры
+                                            </a>
+                                        </div>
+                                        <% } %>
+                    </div>
+        </div>
+
+        <% if (currentUser) { %>
+            <div class="dobav">
+                <img src="/image/tok.svg" alt="">
+                <div class="doo">
+                    <p>Появилась новая посадка -<span class="balda"> добавь её в календарь!</span></p>
+                    <button onclick="window.location.href='/calendar/add'">Добавить</button>
+                </div>
+                <img src="/image/tok.svg" alt="">
+            </div>
+            <% } %>
+    </main>
+
+    <div id="plantModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 800px;">
+            <button class="modal-close" onclick="closeModal('plantModal')">&times;</button>
+            <div id="plantModalContent" class="vau">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <img src="/image/Rostok.svg" alt="">
+        <div class="foot_fon">
+            <div class="foot_menu">
+                <img src="/image/Pap.svg" alt="" class="da">
+                <div class="f_menu">
+                    <p class="gorh">ГОРШОК</p>
+                    <ul class="g_menu">
+                        <a href="/">
+                            <li>Главная</li>
+                        </a>
+                        <a href="/gallery">
+                            <li>Галерея</li>
+                        </a>
+                        <a href="<%= currentUser ? '/calendar' : '/auth/login' %>">
+                            <li>
+                                <%= currentUser ? 'Календарь' : 'Календарь' %>
+                            </li>
+                        </a>
+                    </ul>
+                    <p class="mail">gorhochek@gmail.com</p>
+                </div>
+                <img src="/image/Pap.svg" alt="" class="net">
+            </div>
+        </div>
+    </footer>
+
+    <script src="/scripts/gallery.js">
+    </script>
+</body>
+
+</html>

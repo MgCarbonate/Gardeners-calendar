@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Администратора - Горшок</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="notification-container">
+        <% if (success && success.length> 0) { %>
+            <% success.forEach(msg=> { %>
+                <div class="notification success">
+                    <%= msg %>
+                        <div class="notification-progress"></div>
+                </div>
+                <% }); %>
+                    <% } %>
+
+                        <% if (error && error.length> 0) { %>
+                            <% error.forEach(msg=> { %>
+                                <div class="notification error">
+                                    <%= msg %>
+                                        <div class="notification-progress"></div>
+                                </div>
+                                <% }); %>
+                                    <% } %>
+    </div>
+
+    <header>
+        <div class="golova">
+            <img src="/image/Laza.svg" alt="Лоза" class="ofigel">
+            <div class="menu">
+                <a href="/gallery" class="txt_menu">
+                    <p>Галерея</p>
+                </a>
+                <a href="/" class="logo_menu">
+                    <p>ГОРШОК</p>
+                </a>
+
+                <% if (currentUser) { %>
+                    <% if (currentUser.role==='Администратор' ) { %>
+                        <a href="/admin" class="txt_menu">
+                            <p>Админ панель</p>
+                        </a>
+                        <% } else { %>
+                            <a href="/calendar" class="txt_menu">
+                                <p>Календарь</p>
+                            </a>
+                            <% } %>
+                                <% } else { %>
+                                    <a href="/auth/login" class="txt_menu">
+                                        <p>Календарь</p>
+                                    </a>
+                                    <% } %>
+            </div>
+            <img src="/image/Laza.svg" alt="Лоза" class="of">
+        </div>
+    </header>
+
+    <main>
+        <div class="info">
+            <div class="ava_name">
+                <img src="<%= admin ? admin.avatarPath : '/image/vas.png' %>" alt="">
+                <p class="p_name">
+                    <%= admin ? admin.name : 'Администратор' %>
+                </p>
+            </div>
+            <div class="vnut">
+                <div class="dl_but mord">
+                    <button class="out" onclick="window.location.href='/auth/logout'">Выйти</button>
+                </div>
+                <div class="txt_teg">
+                    <p class="teg">@admin</p>
+                    <p class="opis">
+                        <%= admin && admin.description ? admin.description : 'Главный админ горшка' %>
+                    </p>
+                </div>
+                <img src="/image/tri.svg" alt="">
+            </div>
+        </div>
+
+        <div class="sadavodi">
+            <p class="yhod">Садоводы</p>
+            <div class="spisok">
+                <% if (users && users.length> 0) { %>
+                    <% users.forEach(user=> { %>
+                        <% if (user.Role.name !=='Администратор' ) { %>
+                            <div class="sadvod <%= selectedUser && selectedUser.id === user.id ? 'selected-user' : '' %>"
+                                onclick="selectUser(<%= user.id %>)"
+                                style="cursor: pointer; <%= selectedUser && selectedUser.id === user.id ? 'border-color: #588157; background-color: #F3E9DC;' : '' %>">
+                                <div class="info_sad">
+                                    <img src="<%= user.Client ? user.Client.avatarPath : '/image/mini ava.png' %>"
+                                        alt="">
+                                    <div class="name_teg">
+                                        <p class="sad_name">
+                                            <%= user.Client ? user.Client.name : user.login %>
+                                        </p>
+                                        <p class="tega">@<%= user.login %>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div style="display: flex; gap: 5px;" onclick="event.stopPropagation()">
+                                    <button class="admin_red" data-user-id="<%= user.id %>"
+                                        onclick="openEditModal(<%= user.id %>)">Редактировать</button>
+                                    <button class="admin_red" style="background-color: #DDBDD5; color: #3A5A40;"
+                                        data-user-id="<%= user.id %>" onclick="openDeleteModal(this)">Удалить</button>
+                                </div>
+                            </div>
+                            <% } %>
+                                <% }); %>
+                                    <% } else { %>
+                                        <p>Нет пользователей</p>
+                                        <% } %>
+            </div>
+        </div>
+
+        <div class="vashi">
+            <div class="taktak">
+                <p class="yhod">
+                    Горшочки садовода
+                </p>
+                <% if (selectedUser) { %>
+                    <button class="redac reset-user-btn" onclick="window.location.href='/admin'">
+                        Сбросить выбор
+                    </button>
+                    <% } %>
+            </div>
+
+            <% if (selectedUser) { %>
+                <div class="carts">
+                    <% if (plants && plants.length> 0) { %>
+                        <% plants.forEach(plant=> { %>
+                            <div class="cart plant-card" onclick="openPlantDetailModal(<%= plant.id %>)"
+                                style="cursor: pointer;">
+                                <img src="<%= plant.imagePath || '/image/luk.png' %>" alt=""
+                                    class="luk plant-admin-image">
+                                <div class="cart_txt">
+                                    <p class="name">
+                                        <%= plant.name %>
+                                    </p>
+                                    <p class="age">
+                                        <%= plant.plantingDate ? new Date(plant.plantingDate).toLocaleDateString()
+                                            : 'Дата не указана' %>
+                                    </p>
+                                </div>
+                            </div>
+                            <% }); %>
+                                <% } else { %>
+                                    <p class="empty-plants-message">
+                                        У этого пользователя пока нет растений
+                                    </p>
+                                    <% } %>
+                </div>
+                <% } else { %>
+                    <p class="no-selection-message">
+                        Выберите садовода из списка выше, чтобы увидеть его растения
+                    </p>
+                    <% } %>
+        </div>
+    </main>
+
+    <div id="editUserModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('editUserModal')">&times;</button>
+            <h3>Редактировать пользователя</h3>
+            <form id="editUserForm" method="POST" class="modal-form">
+                <div class="dl_forma">
+                    <label class="reg_login">Имя:</label>
+                    <input type="text" name="name" id="editName" class="add_input" required>
+                </div>
+                <div class="dl_forma">
+                    <label class="reg_login">Логин:</label>
+                    <input type="text" name="login" id="editLogin" class="add_input" required>
+                </div>
+                <div class="dl_forma">
+                    <label class="reg_login">Описание:</label>
+                    <textarea name="description" id="editDescription" class="add_input" rows="4"></textarea>
+                </div>
+                <div class="dl_forma">
+                    <label class="reg_login">Новый пароль (оставьте пустым, если не хотите менять):</label>
+                    <input type="password" name="newPassword" class="add_input" minlength="6">
+                </div>
+                <div class="dl_forma">
+                    <label class="reg_login">Роль:</label>
+                    <select name="role" id="editRole" class="add_input">
+                        <option value="Пользователь">Пользователь</option>
+                        <option value="Администратор">Администратор</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="puk">Сохранить</button>
+                    <button type="button" class="puk cancel" onclick="closeModal('editUserModal')">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="editPlantModal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('editPlantModal')">&times;</button>
+            <h3>Редактировать растение</h3>
+            <form id="editPlantForm" method="POST" class="modal-form">
+                <input type="hidden" name="plantId" id="editPlantId">
+
+                <div class="dl_forma">
+                    <label class="reg_login">Название:</label>
+                    <input type="text" name="name" id="editPlantName" class="add_input" required>
+                </div>
+
+                <div class="dl_forma">
+                    <label class="reg_login">Описание:</label>
+                    <textarea name="description" id="editPlantDescription" class="add_input" rows="4"></textarea>
+                </div>
+
+                <div class="plant-info-box">
+                    <p class="plant-info-text"><strong>Владелец:</strong> <span id="plantOwner"></span></p>
+                    <p class="plant-info-text"><strong>Тип:</strong> <span id="plantType"></span></p>
+                    <p class="plant-info-text"><strong>Полив:</strong> <span id="plantWatering"></span></p>
+                    <p class="plant-info-text"><strong>Дата посадки:</strong> <span id="plantDate"></span></p>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="puk">Сохранить</button>
+                    <button type="button" class="puk cancel" onclick="closeModal('editPlantModal')">Отмена</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="deleteUserModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <button class="modal-close" onclick="closeModal('deleteUserModal')">&times;</button>
+            <h3 style="font-size: 24px;">Подтверждение удаления</h3>
+            <p style="font-family: 'Montserrat'; margin: 20px 0; text-align: center;" id="deleteUserText"></p>
+            <div class="modal-buttons">
+                <button class="puk" onclick="confirmDeleteUser()">Удалить</button>
+                <button class="puk cancel" onclick="closeModal('deleteUserModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deletePlantModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px;">
+            <button class="modal-close" onclick="closeModal('deletePlantModal')">&times;</button>
+            <h3 style="font-size: 24px;">Подтверждение удаления</h3>
+            <p style="font-family: 'Montserrat'; margin: 20px 0; text-align: center;" id="deletePlantText"></p>
+            <div class="modal-buttons">
+                <button class="puk" onclick="confirmDeletePlant()">Удалить</button>
+                <button class="puk cancel" onclick="closeModal('deletePlantModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewPlantModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 800px;">
+            <button class="modal-close" onclick="closeModal('viewPlantModal')">&times;</button>
+            <div id="plantDetailContent" class="vau">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <img src="/image/Rostok.svg" alt="">
+        <div class="foot_fon">
+            <div class="foot_menu">
+                <img src="/image/Pap.svg" alt="" class="da">
+                <div class="f_menu">
+                    <p class="gorh">ГОРШОК</p>
+                    <ul class="g_menu">
+                        <a href="/">
+                            <li>Главная</li>
+                        </a>
+                        <a href="/gallery">
+                            <li>Галерея</li>
+                        </a>
+                        <a href="/calendar">
+                            <li>Календарь</li>
+                        </a>
+                    </ul>
+                    <p class="mail">gorhochek@gmail.com</p>
+                </div>
+                <img src="/image/Pap.svg" alt="" class="net">
+            </div>
+        </div>
+    </footer>
+
+    <script src="/scripts/admin.js">
+    </script>
+</body>
+
+</html>

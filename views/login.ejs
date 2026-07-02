@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Горшок</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="notification-container">
+        <%- include('./partials/notifications') %>
+    </div>
+
+   <header>
+        <div class="golova">
+            <img src="/image/Laza.svg" alt="Лоза" class="ofigel">
+            <div class="menu">
+                <a href="/gallery" class="txt_menu">
+                    <p>Галерея</p>
+                </a>
+                <a href="/" class="logo_menu">
+                    <p>ГОРШОК</p>
+                </a>
+
+                <% if (currentUser) { %>
+                    <% if (currentUser.role==='Администратор' ) { %>
+                        <a href="/admin" class="txt_menu">
+                            <p>Админ панель</p>
+                        </a>
+                        <% } else { %>
+                            <a href="/calendar" class="txt_menu">
+                                <p>Календарь</p>
+                            </a>
+                            <% } %>
+                                <% } else { %>
+                                    <a href="/auth/login" class="txt_menu">
+                                        <p>Календарь</p>
+                                    </a>
+                                    <% } %>
+            </div>
+            <img src="/image/Laza.svg" alt="Лоза" class="of">
+        </div>
+    </header>
+    <main>
+        <form action="/auth/login" method="POST" class="login">
+            <p class="vhod">Вход</p>
+            <div class="dl_form">
+                <label for="login" class="log_login">Логин</label>
+                <input type="text" name="login" class="log_input" required>
+            </div>
+            <div class="dl_form">
+                <label for="password" class="log_login">Пароль</label>
+                <input type="password" name="password" class="log_input" required>
+            </div>
+            <button type="submit" class="log_but">Войти</button>
+            <a href="/auth/register" class="bomj">
+                <p>У меня нет аккаунта</p>
+            </a>
+        </form>
+    </main>
+    <footer>
+        <img src="/image/Rostok.svg" alt="">
+        <div class="foot_fon">
+            <div class="foot_menu">
+                <img src="/image/Pap.svg" alt="" class="da">
+                <div class="f_menu">
+                    <p class="gorh">ГОРШОК</p>
+                    <ul class="g_menu">
+                        <a href="/">
+                            <li>Главная</li>
+                        </a>
+                        <a href="/gallery">
+                            <li>Галерея</li>
+                        </a>
+                        <a href="/auth/login">
+                            <li>Календарь</li>
+                        </a>
+                    </ul>
+                    <p class="mail">gorhochek@gmail.com</p>
+                </div>
+                <img src="/image/Pap.svg" alt="" class="net">
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
